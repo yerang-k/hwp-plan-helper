@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 KIMYERANG (HWP 계획서 도우미). 무단 복제·배포·수정 금지 -->
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HWP 계획서 도우미</title>
+  <meta name="theme-color" content="#f7f2ec">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="style.css?v=20261202_01">
+</head>
+<body>
+  <header class="app-header">
+    <div class="title-row">
+      <span class="logo-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg></span>
+      <div class="brand-text">
+        <div class="brand-line">
+          <h1>HWP 계획서 도우미</h1>
+          <span class="badge" id="versionBadge"></span>
+        </div>
+        <span class="subtitle">양식만 올리면 되는 AI 계획서 작성기 · 설치 없이 브라우저에서</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn secondary" id="helpBtn" type="button">사용법</button>
+      <button class="btn secondary" id="settingsBtn" type="button">설정</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="panel" aria-label="작성 설정">
+      <div class="panel-scroll">
+      <div class="card">
+        <h2><span class="step">1</span> 계획서 양식</h2>
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept=".hwpx,.hwp" hidden>
+          <span class="dz-main" id="dzMain">여기에 양식 파일(.hwpx)을 끌어다 놓거나 눌러서 고르세요</span>
+          <span class="dz-sub" id="dzSub">누름틀은 필요 없습니다. 작년 계획서를 그대로 올려도 됩니다.</span>
+        </label>
+        <p class="notice" id="templateNotice" hidden></p>
+      </div>
+
+      <div class="card">
+        <h2><span class="step">2</span> 계획서 주제와 조건</h2>
+        <textarea id="topicInput" rows="4"
+          placeholder="예: 2026학년도 AI 창의융합 캠프 운영 계획. 대상은 1~2학년 희망 학생 30명, 8월 중 3일간 운영. 예산은 50만 원"></textarea>
+        <label class="check-row"><input type="checkbox" id="autoTable" checked> 일정·예산처럼 표가 알아보기 쉬운 내용은 자동으로 표로 만들기</label>
+      </div>
+
+      <div class="card grow">
+        <div class="card-head">
+          <h2><span class="step">3</span> 넣을 항목</h2>
+          <button class="btn mini" id="addSectionBtn" type="button" disabled>+ 항목 추가</button>
+        </div>
+        <p class="hint">체크를 끄면 빠지고, 이름을 고치거나 순서를 바꿀 수 있습니다. 번호는 자동으로 다시 매겨집니다.</p>
+        <ul class="section-list" id="sectionList">
+          <li class="empty">양식을 올리면 항목이 표시됩니다.</li>
+        </ul>
+        <div class="style-row" id="headingStyleRow" hidden>
+          <label for="headingStyle">항목 제목 모양</label>
+          <select id="headingStyle">
+            <option value="plain">굵은 글씨 (Ⅰ. 추진 목적)</option>
+            <option value="box">번호 상자 (Ⅰ │ 추진 목적)</option>
+          </select>
+        </div>
+      </div>
+      </div>
+
+      <button class="btn primary big" id="generateBtn" type="button" disabled>AI 계획서 초안 작성</button>
+    </section>
+
+    <section class="preview-wrap" aria-label="미리보기">
+      <div class="preview-head">
+        <h2>미리보기 <span class="hint-inline">글자를 눌러 바로 고칠 수 있습니다 · 실제 글꼴과 표 모양은 내려받은 한글 파일에서 양식 그대로 적용됩니다</span></h2>
+      </div>
+      <div class="paper" id="paper">
+        <div class="paper-empty">
+          <p>① 계획서 양식(.hwpx)을 올리고<br>② 주제를 적은 뒤<br>③ [AI 계획서 초안 작성]을 누르세요.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom-bar">
+    <div class="feedback-row">
+      <div class="feedback-head">
+        <label for="feedbackInput">AI에게 수정 요청 <span class="muted">(Ctrl+Enter로 바로 적용)</span></label>
+        <span class="spacer"></span>
+        <label class="muted" for="targetSelect">적용 대상</label>
+        <select id="targetSelect"><option value="all">전체</option></select>
+        <button class="btn mini" id="undoBtn" type="button" disabled>되돌리기</button>
+      </div>
+      <div class="feedback-input">
+        <textarea id="feedbackInput" rows="2" placeholder="예: 추진 목적을 3개 항목으로 줄이고, 세부 계획의 일정은 표로 바꿔 줘"></textarea>
+        <button class="btn primary" id="feedbackBtn" type="button" disabled>수정 반영</button>
+      </div>
+    </div>
+    <div class="save-row">
+      <span class="status" id="status">계획서 양식 파일(.hwpx)을 먼저 올려 주세요.</span>
+      <button class="btn success" id="downloadBtn" type="button" disabled>한글 파일로 내려받기</button>
+    </div>
+    <p class="copyright">HWP 계획서 도우미 © 2026 KIMYERANG. | 본 앱은 자유롭게 사용할 수 있으나, 저작자의 허락 없는 복제·배포·수정은 금지합니다.</p>
+  </footer>
+
+  <dialog id="settingsDialog">
+    <form method="dialog" class="dialog-body">
+      <h3>Gemini API 설정</h3>
+      <p class="muted">Google AI Studio에서 발급받은 Gemini API 키를 넣어 주세요.<br>키는 이 브라우저에만 저장되며, AI 요청을 보낼 때 구글 서버로만 전송됩니다.</p>
+      <label for="apiKeyInput">API 키</label>
+      <div class="key-row">
+        <input type="password" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off" spellcheck="false">
+        <label class="check"><input type="checkbox" id="showKey"> 보이기</label>
+      </div>
+      <label for="modelInput">모델 이름</label>
+      <input type="text" id="modelInput" spellcheck="false">
+      <p class="muted small">기본값 <b>gemini-flash-latest</b>는 구글의 최신 Flash 모델로 자동 연결됩니다. 특별한 이유가 없으면 그대로 두세요.</p>
+      <p class="muted small">API 키 발급: aistudio.google.com → [Get API key] → [API 키 만들기]</p>
+      <div class="dialog-actions">
+        <button class="btn secondary" value="cancel" type="submit">닫기</button>
+        <button class="btn primary" id="saveSettingsBtn" value="save" type="submit">저장</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="helpDialog">
+    <form method="dialog" class="dialog-body wide">
+      <h3>사용법</h3>
+      <ol class="help-list">
+        <li><b>양식 준비</b> — 학교 계획서 양식(또는 예전에 쓴 계획서)을 한글에서 열고
+          <b>[파일] → [다른 이름으로 저장하기]</b>에서 파일 형식을 <b>「한글 표준 문서 (*.hwpx)」</b>로 저장합니다.
+          누름틀은 만들 필요가 없습니다. (한 번만 하면 다음부터는 자동으로 불러옵니다.)</li>
+        <li><b>양식 올리기</b> — 저장한 .hwpx 파일을 ①번 칸에 올리면 제목과 항목(Ⅰ, Ⅱ, Ⅲ … 또는 1., 2., 3. …)을 자동으로 찾아냅니다.
+          제목·학교 로고만 있는 양식이나 빈 문서를 올리면, 항목 구성까지 AI가 정해서 그 아래에 써 넣습니다.</li>
+        <li><b>주제 쓰기 · 항목 고르기</b> — 주제와 조건을 적고, 이번 계획서에 넣을 항목을 고릅니다. 항목 이름을 바꾸거나 새 항목을 추가할 수도 있습니다.</li>
+        <li><b>초안 작성 · 다듬기</b> — [AI 계획서 초안 작성]을 누르면 미리보기에 초안이 채워집니다. 글자를 눌러 직접 고치거나, 아래 칸에서 AI에게 수정을 요청하세요.</li>
+        <li><b>내려받기</b> — [한글 파일로 내려받기]를 누르면 양식의 글꼴·머리표·여백을 그대로 살린 .hwpx 파일이 저장됩니다. 한글에서 열어 마무리하면 됩니다.</li>
+      </ol>
+      <p class="muted small">양식 파일과 작성 내용은 서버에 저장되지 않고 이 컴퓨터의 브라우저 안에서만 처리됩니다. AI에게는 주제·항목 이름·작성 중인 본문만 전달됩니다.</p>
+      <div class="dialog-actions">
+        <button class="btn primary" value="ok" type="submit">확인</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="messageDialog">
+    <form method="dialog" class="dialog-body">
+      <h3 id="messageTitle"></h3>
+      <p class="message-text" id="messageText"></p>
+      <div class="dialog-actions">
+        <button class="btn secondary" id="messageCancel" value="cancel" type="submit">취소</button>
+        <button class="btn primary" id="messageOk" value="ok" type="submit">확인</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="vendor/jszip.min.js"></script>
+  <script src="js/hwpx.js"></script>
+  <script src="js/gemini.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
