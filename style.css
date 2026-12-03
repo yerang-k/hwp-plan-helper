@@ -383,6 +383,8 @@ textarea { resize: vertical; }
 }
 .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
 .status.error { color: var(--danger); background: var(--danger-bg); border-color: #e6c4c4; }
+/* 앱 도우미(💬) 버튼이 보일 때 「한글 파일로 내려받기」를 가리지 않게 오른쪽 자리를 비움 */
+body:has(.ahd-btn:not([hidden])) .save-row { padding-right: 64px; }
 .copyright { margin: 8px 0 0; text-align: center; color: var(--text-3); font-size: 0.74rem; }
 
 /* ---------- 대화상자 ---------- */
