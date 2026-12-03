@@ -218,15 +218,38 @@
     });
   }
 
-  function titleGuide(titleExample) {
-    var lines = String(titleExample || '').split('\n').filter(function (s) { return s.trim(); });
-    if (lines.length > 1) {
-      return '- title은 양식의 원래 제목과 같은 구성으로 ' + lines.length + '줄로 쓰고, 줄 사이는 줄바꿈 문자로 구분하세요.\n' +
-        '  양식의 원래 제목: ' + JSON.stringify(lines.join('\n')) + '\n' +
-        '  (학교명은 사용자가 따로 말하지 않았다면 원래 제목의 것을 그대로 쓰고, 학년도는 사용자의 요청에 맞추세요.)';
+  // ------------------------------------------------------------ 학교명 가리기
+  // 양식 제목에는 학교명이 들어 있는 경우가 많다. 양식의 원래 제목은 AI에게 보내지 않고(줄 수만 알린다),
+  // 미리보기 제목을 보낼 때도 '…학교' 이름은 자리표시(○○학교)로 바꿔 보낸 뒤, 돌아온 글에서 브라우저 안에서 되돌린다.
+  var SCHOOL_PLACEHOLDER = '○○학교';
+  var SCHOOL_RE = /[0-9A-Za-z가-힣]+학교/g;
+  // 이름만으로는 어느 학교인지 알 수 없는 낱말은 가리지 않는다
+  var GENERIC_SCHOOL = ['초등학교', '중학교', '고등학교', '대학교', '여자중학교', '여자고등학교', '특수학교', '대안학교'];
+
+  // 반환: { text: 학교명을 ○○학교로 바꾼 글, name: 처음 찾은 학교명(없으면 '') }
+  function maskSchoolNames(text) {
+    var name = '';
+    var masked = String(text || '').replace(SCHOOL_RE, function (m) {
+      if (GENERIC_SCHOOL.indexOf(m) >= 0) return m;
+      if (!name) name = m;
+      return SCHOOL_PLACEHOLDER;
+    });
+    return { text: masked, name: name };
+  }
+
+  function restoreSchoolName(text, name) {
+    if (!text || !name) return text;
+    return String(text).split(SCHOOL_PLACEHOLDER).join(name);
+  }
+
+  // 양식의 원래 제목은 보내지 않고 줄 수만 알려 준다
+  function titleGuide(lineCount) {
+    var school = '  (학교명이 들어갈 자리에는, 사용자가 위 요구사항에서 학교명을 따로 말하지 않았다면 "' + SCHOOL_PLACEHOLDER + '"라고 쓰세요.)';
+    if (lineCount > 1) {
+      return '- title은 ' + lineCount + '줄로 쓰고, 줄 사이는 줄바꿈 문자로 구분하세요.\n' + school;
     }
-    if (lines.length === 1) {
-      return '- title은 한 줄로 쓰세요. 양식의 원래 제목: ' + JSON.stringify(lines[0]);
+    if (lineCount === 1) {
+      return '- title은 한 줄로 쓰세요.\n' + school;
     }
     return '- title은 계획서 제목 한 줄로 쓰세요. (예: 2026학년도 ○○ 운영 계획)';
   }
@@ -248,7 +271,7 @@
       own ? '' : '[항목 목록]\n' + opts.headings.map(function (h, i) { return (i + 1) + '. ' + h; }).join('\n') + '\n',
       (own ? FORMAT_GUIDE.replace(KEEP_HEADINGS, OWN_HEADINGS) : FORMAT_GUIDE)
         .replace(TABLE_WHEN_ASKED, opts.autoTable ? TABLE_WHEN_AUTO : TABLE_WHEN_ASKED),
-      titleGuide(opts.titleExample)
+      titleGuide(opts.titleLineCount || 0)
     ].join('\n');
 
     function attempt() {
@@ -351,6 +374,8 @@
     DEFAULT_MODEL: DEFAULT_MODEL,
     generateDraft: generateDraft,
     modifyDraft: modifyDraft,
-    blocksToParts: blocksToParts
+    blocksToParts: blocksToParts,
+    maskSchoolNames: maskSchoolNames,
+    restoreSchoolName: restoreSchoolName
   };
 })(typeof window !== 'undefined' ? window : globalThis);

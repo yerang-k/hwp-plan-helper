@@ -495,14 +495,18 @@
       if (!ok) return;
       opts.topic = topic;
       opts.headings = targets.map(function (s) { return s.heading.trim(); });
-      opts.titleExample = state.template.info.titleLines.join('\n');
+      // 양식의 원래 제목(학교명이 들어 있을 수 있음)은 AI에게 보내지 않는다. 줄 수만 알리고,
+      // AI가 ○○학교로 써 둔 자리는 양식 제목에서 찾은 학교명으로 브라우저 안에서 바꾼다.
+      var templateTitle = state.template.info.titleLines;
+      var schoolName = Gemini.maskSchoolNames(templateTitle.join('\n')).name;
+      opts.titleLineCount = templateTitle.length;
       opts.autoTable = ui.autoTable.checked;
 
       setBusy(true, 'AI가 계획서 초안을 쓰고 있습니다... (항목이 많으면 1~2분 걸릴 수 있습니다)');
       ui.generateBtn.textContent = '초안 작성 중...';
       return Gemini.generateDraft(opts).then(function (result) {
         pushUndo();
-        if (result.title) state.title = result.title;
+        if (result.title) state.title = Gemini.restoreSchoolName(result.title, schoolName);
         var missed = [];
         if (own) {
           var skipped = state.sections.filter(function (s) { return !s.include; });
@@ -551,7 +555,9 @@
     if (!targets.length) targets = included.map(function (_s, i) { return i; });
 
     opts.feedback = feedback;
-    opts.title = state.title;
+    // 제목 속 학교명은 ○○학교로 가려서 보내고, 돌아온 제목에서 되돌린다
+    var maskedTitle = Gemini.maskSchoolNames(state.title);
+    opts.title = maskedTitle.text;
     opts.sections = included.map(function (s) { return { heading: s.heading.trim(), parts: s.parts }; });
     opts.targets = targets;
 
@@ -559,7 +565,7 @@
     ui.feedbackBtn.textContent = '수정 중';
     Gemini.modifyDraft(opts).then(function (result) {
       pushUndo();
-      if (result.title) state.title = result.title;
+      if (result.title) state.title = Gemini.restoreSchoolName(result.title, maskedTitle.name);
       targets.forEach(function (idx, k) {
         if (result.sections[k]) included[idx].parts = normalizeParts(result.sections[k]);
       });
